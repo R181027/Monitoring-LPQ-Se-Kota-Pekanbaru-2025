@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Berita</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Detail Berita</h1>
+    <a href="index.html" class="btn-header">← Kembali</a>
+</header>
+
+<div id="detailBox" class="detail-box"></div>
+
+<h2 style="padding-left:20px;">Komentar</h2>
+
+<div class="comment-box">
+    <input id="commentName" type="text" placeholder="Nama Anda">
+    <textarea id="commentText" placeholder="Tulis komentar..."></textarea>
+    <button onclick="addComment()">Kirim Komentar</button>
+</div>
+
+<div id="commentList" class="comment-list"></div>
+
+<script>
+// TAMPILKAN BERITA
+let index = localStorage.getItem("selectedNews");
+let news = JSON.parse(localStorage.getItem("newsData")) || [];
+let item = news[index];
+
+document.getElementById("detailBox").innerHTML = `
+    <img src="${item.image}" class="detail-img">
+    <h2>${item.title}</h2>
+    <p class="cat">${item.category}</p>
+    <p>${item.content}</p>
+`;
+
+// KOMENTAR -----------------------
+function loadComments() {
+    let allComments = JSON.parse(localStorage.getItem("comments")) || {};
+    let comments = allComments[index] || [];
+
+    let commentList = document.getElementById("commentList");
+    commentList.innerHTML = "";
+
+    comments.forEach((c) => {
+        commentList.innerHTML += `
+            <div class="comment-item">
+                <b>${c.name}:</b>
+                <p>${c.text}</p>
+            </div>
+        `;
+    });
+}
+
+function addComment() {
+    let name = document.getElementById("commentName").value;
+    let text = document.getElementById("commentText").value;
+
+    if (!name || !text) {
+        alert("Isi nama dan komentar!");
+        return;
+    }
+
+    let allComments = JSON.parse(localStorage.getItem("comments")) || {};
+
+    if (!allComments[index]) allComments[index] = [];
+
+    allComments[index].push({
+        name: name,
+        text: text
+    });
+
+    localStorage.setItem("comments", JSON.stringify(allComments));
+
+    document.getElementById("commentName").value = "";
+    document.getElementById("commentText").value = "";
+
+    loadComments();
+}
+
+loadComments();
+</script>
+
+</body>
+</html>
